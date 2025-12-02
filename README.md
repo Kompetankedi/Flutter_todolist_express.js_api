@@ -1,49 +1,54 @@
-# TodoListWithAPI — Project README
+# TodoListWithAPI — Proje README
 
-This repository contains two parts:
+Bu depo iki kısımdan oluşmaktadır:
 
-- api/ — An Express.js REST API that provides authentication (register/login) and a protected Todo CRUD (create, read, update, delete) set of endpoints.
-- flutter_todo/ — A Flutter client app (mobile) that consumes the API: register/login, persists JWT token, shows todos, and performs CRUD operations.
+- **api/** — Kimlik doğrulama (kayıt/giriş) ve korumalı bir Yapılacaklar CRUD (oluşturma, okuma, güncelleme, silme) uç nokta kümesi sağlayan bir **Express.js REST API**.
+- **flutter_todo/** — API'yi kullanan bir **Flutter istemci uygulaması (mobil)**: kayıt/giriş yapar, JWT jetonunu kalıcı hale getirir, yapılacakları gösterir ve CRUD işlemlerini gerçekleştirir.
 
-Below you'll find a short explanation of how each part works, how to run them locally, and useful debugging tips.
+Aşağıda, her bir parçanın nasıl çalıştığına dair kısa bir açıklama, bunların yerel olarak nasıl çalıştırılacağı ve faydalı hata ayıklama ipuçları bulacaksınız.
 
 ---
 
-## Backend (api/)
+## 🚀 Backend (api/)
 
-Overview
-- Built with Express.js, it exposes endpoints for auth and todos. Authentication is JWT-based; protected routes require `Authorization: Bearer <JWT>` header.
-- DB access uses `dbConfig.js` and `todoService.js` + `authService.js` for business logic.
+### Genel Bakış
 
-Important files
-- `server.js` — main Express entrypoint and route definitions
-- `authService.js` — register/login logic and token creation
-- `todoService.js` — CRUD operations against the database
-- `dbConfig.js` — database connection configuration
-- `middleware/auth.js` — JWT authentication middleware
-- `.env` — environment variables (JWT secret, DB connection, PORT)
+* **Express.js** ile inşa edilmiştir, kimlik doğrulama (auth) ve yapılacaklar (todos) için uç noktalar sunar. Kimlik doğrulama **JWT tabanlıdır**; korumalı rotalar `Authorization: Bearer <JWT>` başlığını gerektirir.
+* VT (Veritabanı) erişimi için **`dbConfig.js`** kullanılırken, iş mantığı için **`todoService.js`** ve **`authService.js`** kullanılır.
 
-Routes (summary)
-- GET / — health check (responds: "Todo Listesi API çalışıyor!")
-- POST /api/auth/register — body: { username, password } → 201 + token/userId
-- POST /api/auth/login — body: { username, password } → 200 + token/userId
-- GET /api/todos — protected, returns array of todos for the authenticated user
-- POST /api/todos — protected, body { task } → create todo for user
-- PUT /api/todos/:id — protected, body { task, isCompleted } → update
-- DELETE /api/todos/:id — protected → delete
+### Önemli Dosyalar
 
-Notes & important details
-- All protected routes check JWT middleware (auth.js) and use req.userId.
-- update (PUT) requires both `task` and `isCompleted` in the payload — server validates and returns 400 if missing.
-- delete route fixed: earlier there was a typo calling `todoServicse.deleteTodo` which has been corrected to `todoService.deleteTodo` (see server.js). If you encounter consistent 500s, check server logs for errors.
+* **`server.js`** — Ana Express giriş noktası ve rota tanımları
+* **`authService.js`** — Kayıt/giriş mantığı ve jeton oluşturma
+* **`todoService.js`** — Veritabanına karşı CRUD işlemleri
+* **`dbConfig.js`** — Veritabanı bağlantı yapılandırması
+* **`middleware/auth.js`** — JWT kimlik doğrulama ara yazılımı
+* **`.env`** — Ortam değişkenleri (JWT sırrı, VT bağlantısı, PORT)
 
-Run locally
-1. Install dependencies and start the server inside `/api`:
+### Rotalar (Özet)
+
+* `GET /` — Durum kontrolü (yanıt: "Todo Listesi API çalışıyor!")
+* `POST /api/auth/register` — body: `{ username, password }` → 201 + token/userId
+* `POST /api/auth/login` — body: `{ username, password }` → 200 + token/userId
+* `GET /api/todos` — korumalı, kimliği doğrulanmış kullanıcı için yapılacaklar dizisini döndürür
+* `POST /api/todos` — korumalı, body `{ task }` → kullanıcı için yapılacak oluşturur
+* `PUT /api/todos/:id` — korumalı, body `{ task, isCompleted }` → güncelleme
+* `DELETE /api/todos/:id` — korumalı → silme
+
+### Notlar ve Önemli Detaylar
+
+* Tüm **korumalı rotalar** JWT ara yazılımını (`auth.js`) kontrol eder ve `req.userId`'ı kullanır.
+* Güncelleme (`PUT`) işlemi, payload'da hem **`task`** hem de **`isCompleted`** gerektirir. Eksik olması durumunda sunucu doğrulama yapar ve **400** döndürür.
+* Silme rotası düzeltildi: Daha önce `todoServicse.deleteTodo` şeklinde bir yazım hatası vardı, bu **`todoService.deleteTodo`** olarak düzeltildi (`server.js`'e bakın). Sürekli 500 hatalarıyla karşılaşırsanız, sunucu günlüklerini kontrol edin.
+
+### Yerel Çalıştırma
+
+1. Bağımlılıkları yükleyin ve sunucuyu `/api` içinde başlatın:
 
 ```bash
 cd api
 npm install
-# run (use nodemon for dev if you like)
+# çalıştır (geliştirme için isterseniz nodemon kullanın)
 node server.js
 ```
 
